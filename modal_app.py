@@ -53,7 +53,13 @@ image = (
                  index_url="https://download.pytorch.org/whl/cu126")
     .run_commands(
         f"git clone {REPO_URL} /repo && cd /repo && git checkout {REPO_COMMIT}",
-        "pip install -r /repo/run-lora/requirements.txt",
+        # The authors' requirements.txt is not installable as-is (it pins absl==0.0, which does
+        # not exist). Install the packages the math pipeline imports, at the authors' pinned versions.
+        "pip install transformers==4.56.0 peft==0.17.1 deepspeed==0.17.5 accelerate==1.10.1 "
+        "datasets==4.0.0 huggingface_hub==0.34.4 vllm==0.10.1.1 Fraction==2.2.0 tqdm",
+        "python -c \"import torch, transformers, peft, deepspeed, vllm, fraction; "
+        "print('torch', torch.__version__, 'transformers', transformers.__version__, "
+        "'peft', peft.__version__, 'vllm', vllm.__version__)\"",
         f"pip install {FLASH_WHL}",
         "pip install wandb hf_transfer",
     )
